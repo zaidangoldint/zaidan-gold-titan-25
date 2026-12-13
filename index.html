@@ -33,4 +33,63 @@ zh:{navPlatform:'平台',navStrategies:'策略',navIntel:'市场情报',navPerfo
 };
 function setLanguage(lang){const dict=translations[lang]||translations.en;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(el=>{const k=el.getAttribute('data-i');if(dict[k])el.textContent=dict[k]});try{localStorage.setItem('titan_language',lang)}catch(e){}}
 const selector=document.getElementById('language');let initial='en';try{initial=localStorage.getItem('titan_language')||'en'}catch(e){}if(!translations[initial])initial='en';selector.value=initial;setLanguage(initial);selector.addEventListener('change',e=>setLanguage(e.target.value));document.getElementById('year').textContent=new Date().getFullYear();document.getElementById('membershipBtn').addEventListener('click',()=>{const lang=selector.value;const messages={en:'Membership is not active yet. Secure account and payment services still need to be configured.',ar:'العضوية غير مفعّلة بعد. ما زال يلزم إعداد الحسابات الآمنة وخدمات الدفع.',fr:'L’abonnement n’est pas encore actif. Les comptes sécurisés et les paiements doivent être configurés.',es:'La membresía aún no está activa. Falta configurar las cuentas seguras y los pagos.',hi:'सदस्यता अभी सक्रिय नहीं है। सुरक्षित खाते और भुगतान सेवाएँ तैयार होनी बाकी हैं।',ms:'Keahlian belum aktif. Akaun selamat dan perkhidmatan pembayaran masih perlu disediakan.',zh:'会员功能尚未启用，仍需配置安全账户和支付服务。'};alert(messages[lang]||messages.en)});
-</script></body></html>
+</script>
+<section class="section" id="ZAIDAN_LIVE_BRIDGE_PANEL">
+<div class="wrap">
+<div class="section-head">
+<div class="kicker">05 / ENGINE CONNECTION</div>
+<h2>ZAIDAN GOLD TITAN — LIVE DATA</h2>
+<p class="lead" id="zb-status">Connecting to read-only engine bridge...</p>
+</div>
+<div class="terminal">
+<div class="terminal-head"><strong>GOLD ENGINE</strong><span class="status" id="zb-feed">CHECKING</span></div>
+<div class="terminal-body">
+<div class="terminal-cell"><label>GOLD SPOT</label><strong id="zb-spot">—</strong><p>Engine quote</p></div>
+<div class="terminal-cell"><label>ENGINE BUILD</label><strong id="zb-build">—</strong><p id="zb-updated">—</p></div>
+<div class="terminal-cell"><label>TRADE RECORDS</label><strong id="zb-total">—</strong><p>Archive records</p></div>
+</div>
+</div>
+<h3 style="color:var(--gold2);margin-top:30px">FIVE STRATEGIES</h3>
+<div class="grid" id="zb-strategies"></div>
+<h3 style="color:var(--gold2);margin-top:30px">LIFETIME PERFORMANCE</h3>
+<div class="stats" id="zb-archive"></div>
+<p class="subnote">Read-only display. No trading commands or account modifications.</p>
+</div>
+</section>
+<script>
+(()=>{
+const base='https://dicke-molecular-luggage-discount.trycloudflare.com';
+const names=['SCALPING','PRECISION ENTRY','TITAN HYBRID','ZAIDAN','ZAIDAN2'];
+const el=id=>document.getElementById('zb-'+id);
+const safe=v=>v===null||v===undefined?'—':v;
+const card=(name,d={})=>`<article class="card"><div class="num">STRATEGY ENGINE</div><h3>${name}</h3><p>Signal: <b>${safe(d.signal)}</b></p><p>Price: ${safe(d.live_price??d.price)}</p><p>Status: ${d.stale?'STALE / UNAVAILABLE':'AVAILABLE'}</p></article>`;
+async function refresh(){
+ try{
+  const r=await fetch(base+'/api/public/snapshot',{cache:'no-store'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json();
+  el('status').textContent='Connected to ZAIDAN read-only bridge';
+  el('feed').textContent='CONNECTED';
+  el('build').textContent=safe(d.build);
+  el('updated').textContent=safe(d.updated);
+  el('spot').textContent=safe(d.spot?.price);
+  const strategies=d.strategies||{};
+  el('strategies').innerHTML=names.map(n=>card(n,strategies[n]||{})).join('');
+  const a=d.lifetime_archive||{};
+  const rows=a.strategies||a;
+  el('archive').innerHTML=names.map(n=>{
+   const x=rows[n]||{};
+   return `<div class="stat"><strong>${safe(x.trade_count)}</strong><span>${n} TRADES</span><p>${safe(x.win_rate_pct)}% WIN RATE</p><p>Wins ${safe(x.winning_count)} · Losses ${safe(x.sl_count)}</p></div>`;
+  }).join('');
+  const dist=d.trade_distribution||{};
+  el('total').textContent=safe(dist.total);
+ }catch(e){
+  el('status').textContent='Bridge unavailable — open this page on the device running the bridge.';
+  el('feed').textContent='OFFLINE';
+ }
+}
+refresh();setInterval(refresh,15000);
+})();
+</script>
+
+</body></html>
