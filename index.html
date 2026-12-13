@@ -92,4 +92,31 @@ refresh();setInterval(refresh,15000);
 })();
 </script>
 
+
+<script>
+(async()=>{
+const url='https://dicke-molecular-luggage-discount.trycloudflare.com/api/public/snapshot';
+const panel=document.querySelector('.hero-panel');
+if(!panel)return;
+const status=panel.querySelector('.panel-top .status');
+const metrics=panel.querySelectorAll('.metric');
+async function update(){
+try{
+const r=await fetch(url,{cache:'no-store'});
+if(!r.ok)throw Error(r.status);
+const d=await r.json();
+if(status)status.textContent='ENGINE CONNECTED';
+const m=metrics[1]?.querySelectorAll('strong,p');
+const dir=d.market?.direction||d.market_direction||d.direction;
+if(m?.[0])m[0].textContent=dir||'GOLD FEED LIVE';
+if(m?.[1])m[1].textContent='Updated: '+(d.updated||'LIVE');
+const signals=Object.entries(d.strategies||{}).map(([n,v])=>n+': '+(v.signal||'—')).join(' · ');
+const q=metrics[2]?.querySelectorAll('strong,p');
+if(q?.[0])q[0].textContent=signals||'LIVE DATA RECEIVED';
+if(q?.[1])q[1].textContent='Verified engine snapshot';
+}catch(e){if(status)status.textContent='ENGINE OFFLINE';}
+}
+update();setInterval(update,15000);
+})();
+</script>
 </body></html>
